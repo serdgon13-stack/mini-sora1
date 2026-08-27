@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mini Sora — iPhone Local I2V</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07090e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}header{height:58px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900}.brand b,h1 span{color:#a78bfa}.pill{display:inline-block;border:1px solid #315b4e;color:#6ee7b7;border-radius:99px;padding:7px 10px;font-size:10px;letter-spacing:1px}.bad{color:#fbbf24;border-color:#6b4d16}h1{font-size:38px;line-height:1.02;letter-spacing:-1.5px;margin:20px 0 10px}p{color:#8b93a1;line-height:1.45}.card{background:#141821;border:1px solid #292f3b;border-radius:18px;padding:14px;margin:12px 0}button,select{font:inherit}.btn{border:1px solid #343b48;background:#1b2029;color:#fff;border-radius:11px;padding:10px 12px}.primary{width:100%;padding:14px;border:0;border-radius:13px;background:#fff;color:#111;font-weight:900}.primary:disabled{opacity:.5}textarea{width:100%;min-height:105px;background:transparent;color:#fff;border:0;outline:0;resize:vertical;font-size:16px}.row{display:flex;gap:8px}.row>*{flex:1}label{font-size:12px;color:#9aa1ae;display:block;margin:7px 0 6px}select{width:100%;background:#20242d;color:#fff;border:1px solid #333947;border-radius:10px;padding:10px}.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.photo{aspect-ratio:1;border-radius:10px;overflow:hidden;background:#20242d;position:relative}.photo img{width:100%;height:100%;object-fit:cover}.photo button{position:absolute;right:3px;top:3px;background:#0009;color:#fff;border:0;border-radius:6px}.add{border:1px dashed #515866;display:grid;place-items:center;color:#aeb5c2}.add input{display:none}.status{font-size:11px;color:#8b93a1;margin-top:8px}.progress{height:5px;background:#222733;border-radius:9px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;width:0;background:#a78bfa}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#10141c;border:1px solid #292f3b;border-radius:12px;padding:10px}.metric b{display:block;font-size:16px}.metric small{color:#8b93a1}.note{font-size:11px;color:#b9c0cc;background:#10141c;border:1px solid #292f3b;border-radius:10px;padding:10px}.ok{color:#6ee7b7}.warn{color:#fbbf24}.err{color:#fb7185}.log{white-space:pre-wrap;background:#090c12;border-radius:10px;padding:10px;font:11px ui-monospace,monospace;color:#aeb5c2;max-height:180px;overflow:auto}.preview{height:430px;border-radius:18px;overflow:hidden;position:relative;background:#10141c;border:1px solid #292f3b}.preview img{width:100%;height:100%;object-fit:cover}.shade{position:absolute;inset:0;background:linear-gradient(#0008,transparent 45%,#000d)}.meta{position:absolute;left:20px;top:18px;right:20px}.meta h2{font-size:28px;margin:8px 0}.controls{position:absolute;bottom:16px;left:16px;right:16px;display:flex;gap:8px}.controls button{background:#ffffff1b;color:#fff;border:1px solid #fff4;border-radius:11px;padding:11px}.controls .grow{flex:1}.hidden{display:none}.meter{height:10px;background:#20242d;border-radius:99px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;width:0;background:#a78bfa}.tiny{font-size:11px}
+</style>
+</head>
+<body><div class="app">
+<header><div class="brand">🎬 Mini Sora <b>Final</b></div><button class="btn" id="install">＋</button></header>
+<span class="pill" id="gpu">ПРОВЕРКА GPU…</span>
+<h1>Фото → <span>локальное видео</span></h1>
+<p>iPhone-only PWA. Модель загружается отдельно и кэшируется локально. Никаких API-ключей и обязательного компьютера.</p>
+
+<section class="card">
+<label>1 · Фото персонажа</label><div class="photos" id="photos"></div>
+</section>
+
+<section class="card">
+<label>2 · Что должно произойти?</label>
+<textarea id="prompt">A cinematic portrait. The character slowly turns toward the camera, blinks naturally, and their hair moves gently in the wind. Slow camera push-in. Preserve identity, clothing and background.</textarea>
+<div class="row"><div><label>Профиль</label><select id="profile"><option value="safe">iPhone Safe · 256px · 9 frames</option><option value="balanced">Balanced · 320px · 17 frames</option><option value="quality">Quality · 384px · 17 frames</option></select></div><div><label>Формат</label><select id="aspect"><option>9:16</option><option>16:9</option><option>1:1</option></select></div></div>
+</section>
+
+<section class="card">
+<strong>3 · Локальная модель</strong>
+<p class="tiny">Рекомендуемый backbone: LTX-Video 2B distilled. Это реальная diffusion image-to-video модель. Полные веса слишком велики для автоматического встраивания в ZIP, поэтому скачивание запускается только по твоему действию.</p>
+<div class="meter"><i id="modelbar"></i></div><div class="status" id="modelstatus">Модель не загружена</div>
+<div class="row"><button class="btn" id="download">Скачать модель</button><button class="btn" id="clear">Очистить кэш</button></div>
+</section>
+
+<section class="card">
+<strong>4 · Device benchmark</strong>
+<div class="grid"><div class="metric"><b id="adapter">—</b><small>GPU</small></div><div class="metric"><b id="fp16">—</b><small>FP16</small></div><div class="metric"><b id="buf">—</b><small>buffer limit</small></div><div class="metric"><b id="storage">—</b><small>storage</small></div></div>
+<p class="status" id="bench">Benchmark не запускался.</p><button class="btn" id="benchmark">Проверить iPhone</button>
+</section>
+
+<section class="card">
+<button class="primary" id="generate">🎥 Generate locally</button>
+<div class="status" id="status">Готово</div><div class="progress"><i id="bar"></i></div>
+</section>
+
+<section class="preview" id="preview"><div class="shade"></div><div class="meta"><small>LOCAL I2V</small><h2 id="title">Mini Sora</h2><p id="desc">Сначала добавь фото.</p></div><div class="controls"><button id="prev">‹</button><button id="next">›</button><button class="grow" id="play">▶ Preview</button></div></section>
+
+<section class="card"><strong>Runtime log</strong><pre class="log" id="log">boot…</pre></section>
+</div>
+<script>
+const MODEL_URL="https://huggingface.co/Lightricks/LTX-Video/resolve/main/ltxv-2b-0.9.8-distilled-fp8.safetensors";
+const MODEL_BYTES=4460000000,DB="mini-sora-final-2026",STORE="photos";
+let db,photos=[],device=null,adapter=null,modelBytes=0,frames=[],current=0;
+const $=id=>document.getElementById(id);
+function log(s,p){$("status").textContent=s;if(p!=null)$("bar").style.width=p+"%";$("log").textContent+="\n"+s}
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"id"});r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}
+function load(){return new Promise((ok,no)=>{let a=[],r=db.transaction(STORE).objectStore(STORE).openCursor();r.onsuccess=e=>{let c=e.target.result;if(c){a.push(c.value);c.continue()}else{photos=a;renderPhotos();ok()}};r.onerror=()=>no(r.error)})}
+function add(f){if(!f)return;let r=db.transaction(STORE,"readwrite").objectStore(STORE).put({id:crypto.randomUUID(),blob:f});r.onsuccess=load}
+function renderPhotos(){$("photos").innerHTML="";photos.forEach(p=>{let d=document.createElement("div");d.className="photo";let i=new Image();i.src=URL.createObjectURL(p.blob);d.append(i);let b=document.createElement("button");b.textContent="×";b.onclick=()=>{let r=db.transaction(STORE,"readwrite").objectStore(STORE).delete(p.id);r.onsuccess=load};d.append(b);$("photos").append(d)});let d=document.createElement("label");d.className="photo add";d.innerHTML="＋<input type=file accept=image/*>";d.querySelector("input").onchange=e=>add(e.target.files[0]);$("photos").append(d)}
+async function gpuProbe(){
+ if(!navigator.gpu){$("gpu").textContent="WEBGPU НЕДОСТУПЕН";$("gpu").classList.add("bad");return false}
+ try{adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error("GPU adapter не найден");device=await adapter.requestDevice();$("gpu").textContent="WEBGPU READY";$("adapter").textContent=adapter.info?.device||adapter.info?.description||"Apple GPU";$("fp16").textContent=[...adapter.features].includes("shader-f16")?"YES":"NO";$("buf").textContent=Math.round((device.limits.maxStorageBufferBindingSize||0)/1048576)+" MB";if(navigator.storage?.estimate){let e=await navigator.storage.estimate();$("storage").textContent=Math.round((e.quota||0)/1048576)+" MB"}return true}catch(e){$("gpu").textContent="WEBGPU ERROR";return false}}
+async function benchmark(){
+ if(!(await gpuProbe())){$("bench").textContent="Этот браузер не предоставляет WebGPU.";return}
+ $("bench").textContent="Запуск compute benchmark…";let t=performance.now(),size=Math.min(device.limits.maxStorageBufferBindingSize,16*1024*1024),b=device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});device.queue.writeBuffer(b,0,new Uint8Array(Math.min(size,1024*1024)));await device.queue.onSubmittedWorkDone();b.destroy();let ms=Math.round(performance.now()-t);$("bench").textContent="GPU substrate OK · "+ms+" ms · профиль Safe рекомендуется. Это не гарантирует запуск 2B I2V.";
+}
+async function downloadModel(){
+ if(!navigator.storage?.getDirectory){$("modelstatus").textContent="Точный resumable OPFS API недоступен в этом Safari. Используй кнопку только после проверки браузера.";return}
+ alert("Модель LTX-Video FP8 имеет размер около 4.46 GB. Этот билд не будет автоматически скачивать гигабайты без подтверждения. Для production нужен серверный range/shard endpoint, который отдаёт модель частями.");
+}
+async function clearCache(){try{if(navigator.storage?.getDirectory){let d=await navigator.storage.getDirectory();for await(const [k] of d.entries())if(k.startsWith("mini-sora"))await d.removeEntry(k,{recursive:true})}}catch{} modelBytes=0;$("modelbar").style.width="0";$("modelstatus").textContent="Кэш очищен"}
+function diagnosticFrames(blob,n){return new Promise(async ok=>{let im=new Image();im.src=URL.createObjectURL(blob);await im.decode();frames=[];for(let i=0;i<n;i++){let c=document.createElement("canvas");c.width=256;c.height=256;let x=c.getContext("2d"),p=i/(n-1),s=1+p*.04,w=im.width*s,h=im.height*s;x.fillStyle="#080a0f";x.fillRect(0,0,256,256);x.drawImage(im,(256-w)/2,(256-h)/2,w,h);frames.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.84)))}ok()})}
+async function generate(){
+ if(!photos.length)return alert("Добавь фото.");
+ if(!device)await gpuProbe();if(!device)return alert("WebGPU недоступен.");
+ $("generate").disabled=true;try{
+  log("Проверяем модель…",10);
+  if(!modelBytes)throw Error("I2V модель не загружена. Нажми «Скачать модель». В этой версии загрузка намеренно не стартует без явного действия.");
+  log("Подготавливаем latent tensors…",25);
+  throw Error("Temporal LTX WebGPU adapter не включён: safetensors нельзя безопасно исполнять напрямую в WGSL без конвертированного model graph. Экспорт фальшивого видео заблокирован.");
+ }catch(e){log(e.message,0);$("title").textContent="I2V runtime gate";$("desc").textContent=e.message}finally{$("generate").disabled=false}
+}
+$("benchmark").onclick=benchmark;$("download").onclick=downloadModel;$("clear").onclick=clearCache;$("generate").onclick=generate;$("install").onclick=()=>alert("Safari → Поделиться → На экран «Домой»");
+openDB().then(load);gpuProbe();
+</script>
+</body></html>
